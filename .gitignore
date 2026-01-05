@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.vsix
+.vscode-test/
+.memvid/
+*.mv2
+.env
+.env.local

@@ -1,0 +1,342 @@
+{
+  "name": "memvid-code",
+  "displayName": "Memvid Code",
+  "description": "Index your codebase and ask AI-powered questions using Memvid",
+  "version": "0.0.1",
+  "publisher": "memvid",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "ai",
+    "codebase",
+    "search",
+    "rag",
+    "memory",
+    "memvid"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "memvid.indexWorkspace",
+        "title": "Index Workspace",
+        "category": "Memvid",
+        "icon": "$(database)"
+      },
+      {
+        "command": "memvid.askQuestion",
+        "title": "Ask Question",
+        "category": "Memvid",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "memvid.openChat",
+        "title": "Open Chat Panel",
+        "category": "Memvid",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "memvid.searchCode",
+        "title": "Search Codebase",
+        "category": "Memvid",
+        "icon": "$(search)"
+      },
+      {
+        "command": "memvid.showStats",
+        "title": "Show Index Stats",
+        "category": "Memvid",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "memvid.clearIndex",
+        "title": "Clear Index",
+        "category": "Memvid",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "memvid.syncToCloud",
+        "title": "Sync to Cloud",
+        "category": "Memvid",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "memvid.configureSync",
+        "title": "Configure Cloud Sync",
+        "category": "Memvid",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "memvid.getSyncStatus",
+        "title": "Show Sync Status",
+        "category": "Memvid",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "memvid.setApiKey",
+        "title": "Set OpenAI API Key",
+        "category": "Memvid",
+        "icon": "$(key)"
+      },
+      {
+        "command": "memvid.clearApiKey",
+        "title": "Clear OpenAI API Key",
+        "category": "Memvid",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "memvid.setApiKey",
+        "title": "Set OpenAI API Key",
+        "category": "Memvid",
+        "icon": "$(key)"
+      },
+      {
+        "command": "memvid.clearApiKey",
+        "title": "Clear OpenAI API Key",
+        "category": "Memvid",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "memvid.reportIssue",
+        "title": "Report Issue",
+        "category": "Memvid",
+        "icon": "$(bug)"
+      },
+      {
+        "command": "memvid.askAboutCode",
+        "title": "Ask about this code",
+        "category": "Memvid",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "memvid.explainCode",
+        "title": "Explain this code",
+        "category": "Memvid",
+        "icon": "$(book)"
+      },
+      {
+        "command": "memvid.findSimilarCode",
+        "title": "Find similar code",
+        "category": "Memvid",
+        "icon": "$(search)"
+      },
+      {
+        "command": "memvid.addToContext",
+        "title": "Add to context",
+        "category": "Memvid",
+        "icon": "$(add)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "memvid",
+          "title": "Memvid",
+          "icon": "$(hubot)"
+        }
+      ]
+    },
+    "views": {
+      "memvid": [
+        {
+          "type": "webview",
+          "id": "memvid.chatView",
+          "name": "Chat"
+        },
+        {
+          "id": "memvid.statsView",
+          "name": "Index Stats"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Memvid",
+      "properties": {
+        "memvid.indexPath": {
+          "type": "string",
+          "default": ".memvid/codebase.mv2",
+          "description": "Path to the memory index file (relative to workspace)"
+        },
+        "memvid.openaiApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAI API key for embeddings and RAG queries"
+        },
+        "memvid.embeddingModel": {
+          "type": "string",
+          "enum": [
+            "bge-small",
+            "nomic",
+            "openai-small",
+            "openai-large"
+          ],
+          "default": "bge-small",
+          "description": "Embedding model to use for semantic search"
+        },
+        "memvid.llmModel": {
+          "type": "string",
+          "default": "openai:gpt-4o-mini",
+          "description": "LLM model for answering questions"
+        },
+        "memvid.excludePatterns": {
+          "type": "array",
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/*.lock",
+            "**/package-lock.json",
+            "**/.env*"
+          ],
+          "description": "Glob patterns for files to exclude from indexing"
+        },
+        "memvid.includePatterns": {
+          "type": "array",
+          "default": [
+            "**/*.ts",
+            "**/*.tsx",
+            "**/*.js",
+            "**/*.jsx",
+            "**/*.py",
+            "**/*.rs",
+            "**/*.go",
+            "**/*.java",
+            "**/*.c",
+            "**/*.cpp",
+            "**/*.h",
+            "**/*.md",
+            "**/*.json"
+          ],
+          "description": "Glob patterns for files to include in indexing"
+        },
+        "memvid.autoIndex": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically index workspace on startup"
+        },
+        "memvid.maxFileSize": {
+          "type": "number",
+          "default": 100000,
+          "description": "Maximum file size in bytes to index"
+        },
+        "memvid.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Memvid API key for cloud sync (get from memvid.com/dashboard)"
+        },
+        "memvid.memoryId": {
+          "type": "string",
+          "default": "",
+          "description": "Memvid Memory ID for cloud sync (from your dashboard)"
+        },
+        "memvid.dashboardUrl": {
+          "type": "string",
+          "default": "https://api.memvid.com",
+          "description": "Memvid API endpoint URL"
+        },
+        "memvid.autoSync": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically sync to cloud after indexing"
+        },
+        "memvid.batchSize": {
+          "type": "number",
+          "default": 100,
+          "description": "Number of documents to batch when indexing (higher = faster but more memory)"
+        },
+        "memvid.parallelReads": {
+          "type": "number",
+          "default": 10,
+          "description": "Number of files to read in parallel during indexing (higher = faster but more CPU/memory)"
+        },
+        "memvid.incrementalIndexing": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable incremental indexing (only index changed files). Set to false for full re-index."
+        }
+      }
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "memvid.askQuestion",
+          "group": "navigation",
+          "when": "editorTextFocus"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "memvid.askAboutCode",
+          "group": "memvid",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "memvid.explainCode",
+          "group": "memvid",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "memvid.findSimilarCode",
+          "group": "memvid",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "memvid.addToContext",
+          "group": "memvid",
+          "when": "editorHasSelection"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "memvid.openChat",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m"
+      },
+      {
+        "command": "memvid.askQuestion",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./dist/test/runTest.js",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vscode/test-electron": "^2.3.8",
+    "@vscode/vsce": "^2.22.0",
+    "eslint": "^8.55.0",
+    "glob": "^10.3.10",
+    "typescript": "^5.3.2"
+  },
+  "dependencies": {
+    "@memvid/sdk": "^2.0.146"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/memvid/memvid-extension"
+  },
+  "license": "Apache-2.0"
+}
